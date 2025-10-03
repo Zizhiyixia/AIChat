@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoE智能问答系统 - UI演示</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="model-status">
+                <div class="status-indicator"></div>
+                <div class="status-indicator"></div>
+            </div>
+            <h1>🤖 MoE智能问答系统</h1>
+            <p>基于专家混合模型的智能对话平台，支持多模态理解</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="model-info">
+                    <h3>📝 文本专家模型</h3>
+                    <p>gemma3:1b - 轻量级语言模型，专精于文本理解、代码生成和逻辑推理</p>
+                    <ul class="capabilities">
+                        <li>智能问答</li>
+                        <li>代码生成</li>
+                        <li>技术解释</li>
+                        <li>逻辑推理</li>
+                        <li>文本分析</li>
+                    </ul>
+                </div>
+
+                <div class="model-info">
+                    <h3>👁️ 视觉专家模型</h3>
+                    <p>gemma3:4b - 多模态视觉模型，擅长图像理解和视觉问答任务</p>
+                    <ul class="capabilities">
+                        <li>图像识别</li>
+                        <li>物体检测</li>
+                        <li>场景分析</li>
+                        <li>视觉问答</li>
+                        <li>图像描述</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message assistant">
+                        <div class="message-content">
+                            <div class="message-header">系统助手</div>
+                            <div class="message-text">
+                                欢迎使用MoE智能问答系统！我可以帮您处理文本问题和图像分析。
+                                <br><br>
+                                💡 <strong>使用提示：</strong>
+                                <br>• 发送文本消息进行问答
+                                <br>• 上传图片进行图像分析
+                                <br>• 拖拽图片到聊天区域快速上传
+                                <br>• 系统会自动选择最适合的专家模型
+                                <br><br>
+                                🚀 开始您的智能对话之旅吧！
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="message user">
+                        <div class="message-content">
+                            <div class="message-header">您</div>
+                            <div class="message-text">请介绍一下MoE模型的工作原理</div>
+                        </div>
+                    </div>
+                    
+                    <div class="message assistant">
+                        <div class="message-content">
+                            <div class="message-header">AI助手 (gemma3:1b)</div>
+                            <div class="message-text">
+                                MoE（Mixture of Experts）模型是一种创新的神经网络架构，其核心思想是将复杂的任务分解给多个专门的"专家"模型来处理。
+                                <br><br>
+                                <strong>主要特点：</strong>
+                                <br>• 多个专家网络并行工作
+                                <br>• 门控网络负责路由决策
+                                <br>• 动态激活相关专家
+                                <br>• 提高模型容量和效率
+                                <br><br>
+                                这种设计让模型能够根据输入内容自动选择最合适的专家，实现更精准的任务处理。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>AI正在思考中...</div>
+                </div>
+
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="file-input-container">
+                            <input type="file" id="imageInput" class="file-input" accept="image/*">
+                            <button class="file-input-button">
+                                📷 上传图片
+                            </button>
+                        </div>
+                        <textarea id="textInput" class="text-input" placeholder="输入您的问题或描述..." rows="1">这是一个演示界面，展示了优化后的UI设计...</textarea>
+                        <button id="sendButton" class="send-button">
+                            <span>发送</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 演示用的简单交互
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const sendButton = document.getElementById('sendButton');
+            
+            // 自动调整文本框高度
+            textInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+            
+            // 模拟发送按钮点击效果
+            sendButton.addEventListener('click', function() {
+                this.style.transform = 'translateY(-2px)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(0)';
+                }, 150);
+            });
+            
+            // 模拟状态指示器动画
+            const indicators = document.querySelectorAll('.status-indicator');
+            indicators.forEach((indicator, index) => {
+                setTimeout(() => {
+                    indicator.style.animationDelay = `${index * 0.5}s`;
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

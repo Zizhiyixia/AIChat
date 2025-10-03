@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>管理员面板 - MoE智能问答系统</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .admin-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-icon.users {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .card-icon.system {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .card-icon.security {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .card-icon.logs {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .card-content {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .card-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #c53030;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #e53e3e;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .activity-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            color: #4a5568;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #e53e3e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .admin-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="admin-header-content">
+            <div class="admin-title">
+                <h1>👨‍💼 管理员面板</h1>
+                <span class="admin-badge">Admin</span>
+            </div>
+            <div class="admin-actions">
+                <div class="admin-user">
+                    <span>👤</span>
+                    <span id="adminUsername">管理员</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">-</div>
+                <div class="stat-label">总用户数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">-</div>
+                <div class="stat-label">活跃用户</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalSessions">-</div>
+                <div class="stat-label">总会话数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="systemStatus">-</div>
+                <div class="stat-label">系统状态</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon users">👥</div>
+                    <div class="card-title">用户管理</div>
+                </div>
+                <div class="card-content">
+                    管理系统用户，查看用户信息，管理用户权限和状态。
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="viewUsers()">查看用户</button>
+                    <button class="btn btn-secondary" onclick="addUser()">添加用户</button>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon debug">🔧</div>
+                    <div class="card-title">调试工具</div>
+                </div>
+                <div class="card-content">
+                    手动刷新数据和调试信息，解决数据显示问题。
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="loadDashboardData()">刷新数据</button>
+                    <button class="btn btn-secondary" onclick="checkToken()">检查Token</button>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon system">⚙️</div>
+                    <div class="card-title">系统设置</div>
+                </div>
+                <div class="card-content">
+                    配置系统参数，管理模型设置，调整系统性能参数。
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="systemSettings()">系统配置</button>
+                    <button class="btn btn-secondary" onclick="modelSettings()">模型设置</button>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon security">🔒</div>
+                    <div class="card-title">安全管理</div>
+                </div>
+                <div class="card-content">
+                    监控系统安全，查看登录日志，管理访问权限。
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="securityLogs()">安全日志</button>
+                    <button class="btn btn-secondary" onclick="accessControl()">访问控制</button>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon logs">📊</div>
+                    <div class="card-title">系统监控</div>
+                </div>
+                <div class="card-content">
+                    查看系统运行状态，监控性能指标，分析使用统计。
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="systemMonitor()">系统监控</button>
+                    <button class="btn btn-secondary" onclick="usageStats()">使用统计</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="recent-activity">
+            <div class="activity-title">最近活动</div>
+            <div id="activityList">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div>加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查管理员权限
+        window.addEventListener('load', async () => {
+            // 防止重定向循环的标志
+            if (sessionStorage.getItem('admin_dashboard_checked')) {
+                return;
+            }
+            sessionStorage.setItem('admin_dashboard_checked', 'true');
+            
+            // 首先尝试从URL参数获取token
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlToken = urlParams.get('token');
+            
+            // 然后尝试从localStorage获取token
+            const adminToken = urlToken || localStorage.getItem('admin_token');
+            
+            if (!adminToken) {
+                window.location.href = '/admin/login';
+                return;
+            }
+            
+            // 如果是从URL获取的token，保存到localStorage
+            if (urlToken) {
+                localStorage.setItem('admin_token', urlToken);
+                localStorage.setItem('user_role', 'administrator');
+            }
+
+            try {
+                // 验证管理员身份
+                const response = await fetch('/api/auth/admin/me', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    console.error('管理员身份验证失败:', response.status, response.statusText);
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('user_role');
+                    // 清除URL中的token参数，避免重定向循环
+                    window.location.href = '/admin/login';
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('管理员身份验证响应:', data);
+                
+                if (data.success && data.user.role === 'administrator') {
+                    document.getElementById('adminUsername').textContent = data.user.username;
+                    console.log('管理员身份验证成功，开始加载数据');
+                    loadDashboardData();
+                } else {
+                    console.error('管理员身份验证失败:', data);
+                    window.location.href = '/admin/login';
+                }
+            } catch (error) {
+                console.error('验证失败:', error);
+                // 即使验证失败，也尝试加载数据
+                console.log('验证异常，尝试直接加载数据');
+                loadDashboardData();
+            }
+        });
+
+        async function loadDashboardData() {
+            try {
+                const adminToken = localStorage.getItem('admin_token');
+                console.log('加载仪表板数据，token:', adminToken ? '存在' : '不存在');
+                
+                // 加载统计数据
+                const statsResponse = await fetch('/api/admin/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                console.log('统计数据响应状态:', statsResponse.status);
+                
+                if (statsResponse.ok) {
+                    const stats = await statsResponse.json();
+                    console.log('统计数据响应:', stats);
+                    if (stats.success) {
+                        document.getElementById('totalUsers').textContent = stats.data.total_users || 0;
+                        document.getElementById('activeUsers').textContent = stats.data.active_users || 0;
+                        document.getElementById('totalSessions').textContent = stats.data.total_sessions || 0;
+                        document.getElementById('systemStatus').textContent = stats.data.system_status || '正常';
+                        console.log('统计数据更新成功');
+                    } else {
+                        console.error('统计数据获取失败:', stats.message);
+                    }
+                } else {
+                    console.error('统计数据请求失败:', statsResponse.status, statsResponse.statusText);
+                    const errorText = await statsResponse.text();
+                    console.error('错误详情:', errorText);
+                }
+
+                // 加载最近活动
+                const activityResponse = await fetch('/api/admin/activity', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                console.log('活动日志响应状态:', activityResponse.status);
+                
+                if (activityResponse.ok) {
+                    const activity = await activityResponse.json();
+                    console.log('活动日志响应:', activity);
+                    if (activity.success) {
+                        displayActivity(activity.data);
+                        console.log('活动日志更新成功');
+                    } else {
+                        console.error('活动日志获取失败:', activity.message);
+                    }
+                } else {
+                    console.error('活动日志请求失败:', activityResponse.status, activityResponse.statusText);
+                    const errorText = await activityResponse.text();
+                    console.error('错误详情:', errorText);
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+            }
+        }
+
+        function displayActivity(activities) {
+            const activityList = document.getElementById('activityList');
+            
+            if (!activities || activities.length === 0) {
+                activityList.innerHTML = '<div class="loading">暂无活动记录</div>';
+                return;
+            }
+
+            activityList.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon">${getActivityIcon(activity.type)}</div>
+                    <div class="activity-content">
+                        <div class="activity-text">${activity.description}</div>
+                        <div class="activity-time">${formatTime(activity.timestamp)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'login': '🔐',
+                'logout': '🚪',
+                'user_create': '👤',
+                'user_update': '✏️',
+                'system': '⚙️',
+                'error': '❌',
+                'warning': '⚠️'
+            };
+            return icons[type] || '📝';
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`;
+            return date.toLocaleDateString();
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('user_role');
+            window.location.href = '/admin/login';
+        }
+
+        // 管理功能函数
+        function viewUsers() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/users?token=${encodeURIComponent(token)}`;
+        }
+
+        function addUser() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/users?token=${encodeURIComponent(token)}`;
+        }
+
+        function systemSettings() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/system?token=${encodeURIComponent(token)}`;
+        }
+
+        function modelSettings() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/system?token=${encodeURIComponent(token)}`;
+        }
+
+        function securityLogs() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/security?token=${encodeURIComponent(token)}`;
+        }
+
+        function accessControl() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/security?token=${encodeURIComponent(token)}`;
+        }
+
+        function systemMonitor() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/monitor?token=${encodeURIComponent(token)}`;
+        }
+
+        function usageStats() {
+            const token = localStorage.getItem('admin_token');
+            window.location.href = `/admin/monitor?token=${encodeURIComponent(token)}`;
+        }
+
+        function checkToken() {
+            const token = localStorage.getItem('admin_token');
+            console.log('当前Token:', token ? token.substring(0, 20) + '...' : '不存在');
+            
+            if (token) {
+                alert(`Token存在: ${token.substring(0, 20)}...\n请查看浏览器控制台获取详细信息`);
+            } else {
+                alert('Token不存在，请重新登录');
+                window.location.href = '/admin/login';
+            }
+        }
+    </script>
+</body>
+</html>

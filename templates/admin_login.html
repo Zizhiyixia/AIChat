@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>管理员登录 - MoE智能问答系统</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e53e3e, #c53030);
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .admin-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #e53e3e;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .admin-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .admin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(229, 62, 62, 0.3);
+        }
+
+        .admin-button:active {
+            transform: translateY(0);
+        }
+
+        .admin-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-link {
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .back-link a {
+            color: #e53e3e;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #e53e3e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            color: #22543d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message-global {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #742a2a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .security-notice {
+            background: #fef5e7;
+            border: 1px solid #f6e05e;
+            color: #744210;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .security-notice .icon {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .admin-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .admin-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>
+                <span>👨‍💼</span>
+                管理员登录
+                <span class="admin-badge">Admin</span>
+            </h1>
+            <p>请输入管理员凭据以访问管理面板</p>
+        </div>
+
+        <div class="security-notice">
+            <span class="icon">🔒</span>
+            此区域仅限授权管理员访问
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message-global" id="errorMessage"></div>
+
+        <form id="adminForm">
+            <div class="form-group">
+                <label for="username">管理员用户名</label>
+                <input type="text" id="username" name="username" class="form-input" required>
+                <div class="error-message" id="usernameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">管理员密码</label>
+                <input type="password" id="password" name="password" class="form-input" required>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <button type="submit" class="admin-button" id="submitButton">
+                <span id="submitText">管理员登录</span>
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>验证中...</div>
+        </div>
+
+        <div class="back-link">
+            <a href="/login">← 返回普通用户登录</a>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const adminForm = document.getElementById('adminForm');
+        const submitButton = document.getElementById('submitButton');
+        const submitText = document.getElementById('submitText');
+        const loading = document.getElementById('loading');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // 表单提交
+        adminForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // 验证输入
+            if (!validateInput(username, password)) {
+                return;
+            }
+            
+            setLoading(true);
+            clearMessages();
+            clearErrors();
+            
+            try {
+                const response = await fetch('/api/auth/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 保存管理员token
+                    localStorage.setItem('admin_token', data.access_token);
+                    localStorage.setItem('user_role', 'administrator');
+                    
+                    showSuccess('管理员登录成功！正在跳转到管理面板...');
+                    setTimeout(() => {
+                        window.location.href = '/admin/dashboard?token=' + encodeURIComponent(data.access_token);
+                    }, 1500);
+                } else {
+                    showError(data.message || '管理员认证失败');
+                }
+            } catch (error) {
+                console.error('请求失败:', error);
+                showError('网络错误，请稍后重试');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        function validateInput(username, password) {
+            let isValid = true;
+            
+            // 清除之前的错误
+            clearErrors();
+            
+            if (!username) {
+                showFieldError('username', '请输入管理员用户名');
+                isValid = false;
+            } else if (username.length < 3) {
+                showFieldError('username', '用户名至少需要3个字符');
+                isValid = false;
+            }
+            
+            if (!password) {
+                showFieldError('password', '请输入管理员密码');
+                isValid = false;
+            } else if (password.length < 6) {
+                showFieldError('password', '密码至少需要6个字符');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function showFieldError(fieldName, message) {
+            const field = document.getElementById(fieldName);
+            const errorElement = document.getElementById(fieldName + 'Error');
+            
+            field.classList.add('error');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            const inputElements = document.querySelectorAll('.form-input');
+            
+            errorElements.forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+            inputElements.forEach(el => {
+                el.classList.remove('error');
+            });
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+
+        function clearMessages() {
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+        }
+
+        function setLoading(loadingState) {
+            if (loadingState) {
+                loading.style.display = 'block';
+                submitButton.disabled = true;
+                submitText.textContent = '验证中...';
+            } else {
+                loading.style.display = 'none';
+                submitButton.disabled = false;
+                submitText.textContent = '管理员登录';
+            }
+        }
+
+        // 检查是否已经登录
+        window.addEventListener('load', () => {
+            // 防止重定向循环的标志
+            if (sessionStorage.getItem('admin_login_checked')) {
+                return;
+            }
+            sessionStorage.setItem('admin_login_checked', 'true');
+            
+            const adminToken = localStorage.getItem('admin_token');
+            if (adminToken) {
+                // 验证管理员token是否有效
+                fetch('/api/auth/admin/me', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // 已登录，跳转到管理面板（携带token参数）
+                        window.location.href = '/admin/dashboard?token=' + encodeURIComponent(adminToken);
+                    } else {
+                        // token无效，清除并停留在登录页面
+                        localStorage.removeItem('admin_token');
+                        localStorage.removeItem('user_role');
+                    }
+                })
+                .catch(() => {
+                    // token无效，清除并停留在登录页面
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('user_role');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
